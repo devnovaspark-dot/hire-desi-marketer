@@ -1,6 +1,7 @@
 import { defineType, defineArrayMember, defineField } from 'sanity';
 import { CarouselItemsInput } from '../components/CarouselItemsInput';
 import { GifBlockInput } from '../components/GifBlockInput';
+import { TableInput } from '../components/TableInput';
 
 /**
  * Portable Text Schema with Custom "Lego Blocks" for Writers.
@@ -279,7 +280,16 @@ export const blockContent = defineType({
     defineArrayMember({
       type: 'object',
       name: 'customTable',
-      title: 'Data & Comparison Table',
+      title: '📊 Data & Comparison Table',
+      components: {
+        input: TableInput,
+      },
+      options: {
+        modal: {
+          type: 'dialog',
+          width: 3,
+        },
+      },
       fields: [
         {
           name: 'caption',
@@ -314,6 +324,25 @@ export const blockContent = defineType({
           ],
         },
       ],
+      preview: {
+        select: {
+          caption: 'caption',
+          headers: 'headers',
+          rows: 'rows',
+        },
+        prepare({ caption, headers, rows }: any) {
+          const cols = Array.isArray(headers) ? headers.length : 0;
+          const rowCount = Array.isArray(rows) ? rows.length : 0;
+          const headerPreview =
+            Array.isArray(headers) && headers.length > 0
+              ? headers.filter(Boolean).join(' | ')
+              : 'Empty table';
+          return {
+            title: caption || '📊 Data & Comparison Table',
+            subtitle: `${cols} cols × ${rowCount} rows — ${headerPreview}`,
+          };
+        },
+      },
     }),
 
     // 9. Visual Infographic / Framework Card
