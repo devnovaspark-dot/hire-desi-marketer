@@ -168,7 +168,7 @@ function transformSanityBody(rawBody: any[]): {
     // Flush any pending HTML before rendering custom block
     flushHtmlBuffer();
 
-    // 1. Data Table
+    // 1. Data Table (Comparison Table)
     if (block._type === "customTable") {
       const headers = Array.isArray(block.headers) ? block.headers : [];
       const rows = Array.isArray(block.rows)
@@ -177,6 +177,23 @@ function transformSanityBody(rawBody: any[]): {
       content.push({
         type: "table",
         caption: block.caption,
+        headers,
+        rows,
+      });
+      continue;
+    }
+
+    // 1b. Table Data Grid (@sanity/table plugin)
+    if (block._type === "dataTable") {
+      const rawRows = Array.isArray(block.table?.rows)
+        ? block.table.rows.map((r: any) => (Array.isArray(r?.cells) ? r.cells : []))
+        : [];
+      const hasHeaderRow = block.hasHeaderRow !== false;
+      const headers = hasHeaderRow && rawRows.length > 0 ? rawRows[0] : [];
+      const rows = hasHeaderRow && rawRows.length > 0 ? rawRows.slice(1) : rawRows;
+      content.push({
+        type: "table",
+        caption: block.title || undefined,
         headers,
         rows,
       });

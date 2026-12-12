@@ -504,18 +504,20 @@ function TableBlockView({
       )}
       <div className="overflow-x-auto rounded-2xl border border-[#E2DBD0] bg-white shadow-xs">
         <table className="w-full text-left text-xs sm:text-sm border-collapse">
-          <thead>
-            <tr className="bg-[#060B22] text-[#FFB020] border-b border-[#0B1B3A]">
-              {block.headers.map((header, idx) => (
-                <th
-                  key={idx}
-                  className="py-3 px-4 sm:px-5 font-black uppercase tracking-wider text-[11px] sm:text-xs"
-                >
-                  {header}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          {block.headers.length > 0 && (
+            <thead>
+              <tr className="bg-[#060B22] text-[#FFB020] border-b border-[#0B1B3A]">
+                {block.headers.map((header, idx) => (
+                  <th
+                    key={idx}
+                    className="py-3 px-4 sm:px-5 font-black uppercase tracking-wider text-[11px] sm:text-xs"
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
           <tbody className="divide-y divide-[#E2DBD0]">
             {block.rows.map((row, rIdx) => (
               <tr

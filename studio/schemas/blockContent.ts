@@ -345,6 +345,56 @@ export const blockContent = defineType({
       },
     }),
 
+    // 8b. Table Data Grid (@sanity/table plugin — quick + Create Table editor)
+    defineArrayMember({
+      type: 'object',
+      name: 'dataTable',
+      title: 'Table Data Grid',
+      options: {
+        modal: {
+          type: 'dialog',
+          width: 2,
+        },
+      },
+      fields: [
+        defineField({
+          name: 'title',
+          type: 'string',
+          title: 'Table Title / Headline',
+          description:
+            'Optional headline displayed above the table (e.g., "Meta Ads vs Google Ads Comparison", "Pricing Deliverables Matrix").',
+        }),
+        defineField({
+          name: 'table',
+          type: 'table',
+          title: 'Table Data Grid',
+          description: 'Click "+ Add Row" or "+ Add Column" to edit your tabular data.',
+        }),
+        defineField({
+          name: 'hasHeaderRow',
+          type: 'boolean',
+          title: 'First Row is Header (th)',
+          description: 'Style the top row as distinct column headers with high contrast.',
+          initialValue: true,
+        }),
+      ],
+      preview: {
+        select: {
+          title: 'title',
+          rows: 'table.rows',
+        },
+        prepare({ title, rows }: any) {
+          const rowCount = Array.isArray(rows) ? rows.length : 0;
+          const colCount =
+            rowCount > 0 && Array.isArray(rows[0]?.cells) ? rows[0].cells.length : 0;
+          return {
+            title: title || 'Table Data Grid',
+            subtitle: rowCount > 0 ? `${colCount} cols × ${rowCount} rows` : 'Click to create table',
+          };
+        },
+      },
+    }),
+
     // 9. Visual Infographic / Framework Card
     defineArrayMember({
       type: 'object',
