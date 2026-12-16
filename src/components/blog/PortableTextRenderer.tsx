@@ -743,12 +743,20 @@ function CarouselBlockView({
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [slideRatios, setSlideRatios] = useState<Record<number, number>>({});
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
   const { openZoom } = useImageZoom();
 
   const total = block.items?.length || 0;
   const intervalSeconds = block.autoplayInterval || 4;
+  const activeRatio = slideRatios[currentIndex] ?? slideRatios[0];
+
+  const recordSlideRatio = useCallback((idx: number, img: HTMLImageElement | null) => {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    setSlideRatios((prev) => (prev[idx] === ratio ? prev : { ...prev, [idx]: ratio }));
+  }, []);
 
   const nextSlide = useCallback(() => {
     if (total <= 1) return;
@@ -801,12 +809,13 @@ function CarouselBlockView({
       onMouseLeave={() => setIsHovered(false)}
       className="my-10 mx-auto w-full max-w-[560px] select-none group"
     >
-      {/* Stable Viewport: aspect-square prevents any height shifting/jumping */}
+      {/* Adaptive Viewport: matches each slide's natural aspect ratio with zero white bars */}
       <div
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full aspect-square overflow-hidden rounded-2xl shadow-md bg-slate-50"
+        style={activeRatio ? { aspectRatio: String(activeRatio) } : undefined}
+        className="relative w-full overflow-hidden rounded-2xl shadow-md transition-[aspect-ratio] duration-300"
       >
         {/* Continuous Horizontal Sliding Track: Zero flicker, zero layout shifts */}
         <div
@@ -828,10 +837,14 @@ function CarouselBlockView({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                ref={(el) => {
+                  if (el?.complete) recordSlideRatio(idx, el);
+                }}
                 src={item.image}
                 alt={item.alt || item.title || `Slide ${idx + 1}`}
                 loading={idx === 0 ? "eager" : "lazy"}
                 decoding="async"
+                onLoad={(e) => recordSlideRatio(idx, e.currentTarget)}
                 className="w-full h-full object-contain rounded-2xl select-none pointer-events-none"
               />
             </div>
