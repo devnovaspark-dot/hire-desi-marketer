@@ -224,4 +224,16 @@ export interface BlogPost {
   tags: string[];
   keyTakeaways?: string[];
   faqs?: FaqItem[];
+  pillarPost?: {
+    id: string;
+    title: string;
+    slug: string;
+    excerpt?: string;
+    readTimeMinutes?: number;
+    coverImage?: string;
+    category?: {
+      title: string;
+      slug: string;
+    };
+  };
 }

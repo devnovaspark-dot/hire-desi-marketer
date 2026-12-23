@@ -554,6 +554,17 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
           content,
           keyTakeaways: Array.isArray(rawPost.keyTakeaways) ? rawPost.keyTakeaways : [],
           faqs: Array.isArray(rawPost.faqs) ? rawPost.faqs : [],
+          pillarPost: rawPost.pillarPost?.slug
+            ? {
+                id: rawPost.pillarPost.id,
+                title: rawPost.pillarPost.title,
+                slug: rawPost.pillarPost.slug,
+                excerpt: rawPost.pillarPost.excerpt,
+                readTimeMinutes: rawPost.pillarPost.readTimeMinutes,
+                coverImage: rawPost.pillarPost.coverImage,
+                category: rawPost.pillarPost.category,
+              }
+            : undefined,
         };
       }
     } catch (err) {

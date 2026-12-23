@@ -19,6 +19,18 @@ export const ALL_POSTS_QUERY = `*[_type == "post" && defined(slug.current)] | or
   tags,
   keyTakeaways,
   faqs,
+  "pillarPost": pillarPost->{
+    "id": _id,
+    title,
+    "slug": slug.current,
+    excerpt,
+    readTimeMinutes,
+    "coverImage": mainImage.asset->url + "?auto=format&fit=max&fm=webp",
+    "category": category->{
+      title,
+      "slug": slug.current
+    }
+  },
   "category": category->{
     "id": _id,
     title,
@@ -54,6 +66,18 @@ export const POST_BY_SLUG_QUERY = `*[_type == "post" && slug.current == $slug][0
   tags,
   keyTakeaways,
   faqs,
+  "pillarPost": pillarPost->{
+    "id": _id,
+    title,
+    "slug": slug.current,
+    excerpt,
+    readTimeMinutes,
+    "coverImage": mainImage.asset->url + "?auto=format&fit=max&fm=webp",
+    "category": category->{
+      title,
+      "slug": slug.current
+    }
+  },
   "category": category->{
     "id": _id,
     title,

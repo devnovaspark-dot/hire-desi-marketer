@@ -292,6 +292,47 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 />
               )}
 
+              {/* Pillar Post Topic Cluster Card */}
+              {post.pillarPost && (
+                <Link
+                  href={`/blog/${post.pillarPost.slug}`}
+                  className="group block p-5 sm:p-6 rounded-3xl skeuo-card-dark border border-[#FFB020]/30 hover:border-[#FFB020]/70 transition-all duration-300 shadow-lg"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start sm:items-center gap-4 min-w-0">
+                      {post.pillarPost.coverImage && (
+                        <div className="relative w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden border border-white/15 shrink-0 bg-slate-900">
+                          <Image
+                            src={post.pillarPost.coverImage}
+                            alt={post.pillarPost.title}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                            sizes="96px"
+                          />
+                        </div>
+                      )}
+                      <div className="space-y-1 min-w-0">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#FFB020]/20 text-[#FFB020] text-[10px] font-black uppercase tracking-wider border border-[#FFB020]/30">
+                          <span>Complete Pillar Guide</span>
+                        </div>
+                        <h4 className="font-display font-bold text-base sm:text-lg text-white group-hover:text-[#FFB020] transition-colors leading-snug line-clamp-2">
+                          {post.pillarPost.title}
+                        </h4>
+                        {post.pillarPost.excerpt && (
+                          <p className="text-xs text-slate-300 line-clamp-1">
+                            {post.pillarPost.excerpt}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFB020] text-[#060B22] text-xs font-black uppercase tracking-wider shrink-0 self-start sm:self-center group-hover:scale-105 transition-transform">
+                      <span>Read Pillar</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              )}
+
               {/* Tags Row */}
               {post.tags && post.tags.length > 0 && (
                 <div className="pt-8 border-t border-[#E2DBD0] flex flex-wrap items-center gap-2">

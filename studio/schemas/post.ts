@@ -139,6 +139,20 @@ export const post = defineType({
       ],
     }),
     defineField({
+      name: 'pillarPost',
+      title: 'Pillar Post (Topic Cluster linking)',
+      description: 'Optional reference to a pillar post for topic-cluster linking.',
+      type: 'reference',
+      to: [{ type: 'post' }],
+      options: {
+        disableNew: true,
+        filter: ({ document }) => ({
+          filter: '_id != $id',
+          params: { id: document._id.replace(/^drafts\./, '') },
+        }),
+      },
+    }),
+    defineField({
       name: 'body',
       title: 'Article Body (Rich Blocks & Visual Elements)',
       type: 'blockContent',
