@@ -218,6 +218,7 @@ export interface BlogPost {
   category: BlogCategory;
   author: BlogAuthor;
   featured?: boolean;
+  isPillar?: boolean;
   tableOfContents: TocItem[];
   content: BlogContentBlock[];
   tags: string[];

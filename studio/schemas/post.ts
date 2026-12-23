@@ -75,6 +75,13 @@ export const post = defineType({
       initialValue: false,
     }),
     defineField({
+      name: 'isPillar',
+      title: 'Pillar Blog (Cornerstone Guide)?',
+      description: 'Enable to showcase this article in the dedicated Pillar Blog section on the /blog page.',
+      type: 'boolean',
+      initialValue: false,
+    }),
+    defineField({
       name: 'tags',
       title: 'Tags',
       type: 'array',

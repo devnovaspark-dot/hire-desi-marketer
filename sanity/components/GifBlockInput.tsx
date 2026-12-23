@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { set, useClient } from 'sanity';
+import { set, unset, useClient } from 'sanity';
 import {
   Card,
   Stack,
@@ -58,11 +58,15 @@ export function GifBlockInput(props: any) {
   const { value, onChange } = props;
   const val: GifBlockValue = value || {};
   const client = useClient({ apiVersion: '2024-01-01' });
+  const clientRef = useRef(client);
+  clientRef.current = client;
 
   const sourceType = val.sourceType || 'file';
   const size = val.size || 'standard';
 
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [directPreviewUrl, setDirectPreviewUrl] = useState<string | null>(null);
   const [showAssetBrowser, setShowAssetBrowser] = useState(false);
   const [existingAssets, setExistingAssets] = useState<ImageOption[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -70,100 +74,128 @@ export function GifBlockInput(props: any) {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load existing assets when browser is opened
+  // Load existing assets when browser is opened (stabilized with clientRef to prevent re-fetch loop)
   useEffect(() => {
     if (!showAssetBrowser) return;
+    let cancelled = false;
     setLoadingAssets(true);
-    client
+    clientRef.current
       .fetch<ImageOption[]>(
         `*[_type == "sanity.imageAsset"] | order(_createdAt desc)[0..40] { _id, url, originalFilename, extension }`
       )
       .then((data: ImageOption[]) => {
+        if (cancelled) return;
         setExistingAssets(data || []);
         setLoadingAssets(false);
       })
       .catch((err: unknown) => {
+        if (cancelled) return;
         console.error('Failed to fetch image assets:', err);
         setLoadingAssets(false);
       });
-  }, [showAssetBrowser, client]);
+    return () => {
+      cancelled = true;
+    };
+  }, [showAssetBrowser]);
+
+  // Fallback: resolve asset URL if _ref doesn't match standard regex
+  const currentRef = val.gifFile?.asset?._ref;
+  const regexUrl = getSanityImageUrl(currentRef);
+  useEffect(() => {
+    if (!currentRef || regexUrl) return;
+    let cancelled = false;
+    clientRef.current
+      .fetch<string | null>(`*[_id == $id][0].url`, { id: currentRef })
+      .then((url) => {
+        if (!cancelled && url) setDirectPreviewUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [currentRef, regexUrl]);
 
   // Handle generic field change
   const handleChange = (fieldName: keyof GifBlockValue, fieldValue: any) => {
-    const next: GifBlockValue = {
-      ...val,
-      [fieldName]: fieldValue,
-    };
-    onChange(set(next));
+    onChange(fieldValue === undefined ? unset([fieldName]) : set(fieldValue, [fieldName]));
   };
 
   // Trigger file picker
   const triggerFileUpload = () => {
+    setUploadError(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
       fileInputRef.current.click();
     }
   };
 
-  // Direct asset upload avoiding deep patch progress bugs
+  // Direct asset upload using field-level patches
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setUploadError(null);
     setIsUploading(true);
     try {
-      const assetDoc = await client.assets.upload('image', file, {
+      const assetDoc = await clientRef.current.assets.upload('image', file, {
         filename: file.name,
-        contentType: file.type,
+        contentType: file.type || 'image/gif',
       });
 
-      const next: GifBlockValue = {
-        ...val,
-        sourceType: 'file',
-        gifFile: {
-          _type: 'image',
-          asset: {
-            _type: 'reference',
-            _ref: assetDoc._id,
+      if (assetDoc?.url) {
+        setDirectPreviewUrl(assetDoc.url);
+      }
+
+      onChange([
+        set('file', ['sourceType']),
+        set(
+          {
+            _type: 'image',
+            asset: {
+              _type: 'reference',
+              _ref: assetDoc._id,
+            },
           },
-        },
-      };
-      onChange(set(next));
+          ['gifFile']
+        ),
+      ]);
     } catch (err: unknown) {
       console.error('GIF upload failed:', err);
+      setUploadError(err instanceof Error ? err.message : 'Failed to upload GIF. Please try again.');
     } finally {
       setIsUploading(false);
     }
   };
 
   // Select an existing asset
-  const handleSelectAsset = (assetId: string) => {
-    const next: GifBlockValue = {
-      ...val,
-      sourceType: 'file',
-      gifFile: {
-        _type: 'image',
-        asset: {
-          _type: 'reference',
-          _ref: assetId,
+  const handleSelectAsset = (asset: ImageOption) => {
+    setUploadError(null);
+    setDirectPreviewUrl(asset.url);
+    onChange([
+      set('file', ['sourceType']),
+      set(
+        {
+          _type: 'image',
+          asset: {
+            _type: 'reference',
+            _ref: asset._id,
+          },
         },
-      },
-    };
-    onChange(set(next));
+        ['gifFile']
+      ),
+    ]);
     setShowAssetBrowser(false);
   };
 
   // Remove attached GIF
   const handleRemoveAsset = () => {
-    const next: GifBlockValue = {
-      ...val,
-      gifFile: undefined,
-    };
-    onChange(set(next));
+    setDirectPreviewUrl(null);
+    setUploadError(null);
+    onChange(unset(['gifFile']));
   };
 
   // Resolve current preview URL
-  const uploadedUrl = getSanityImageUrl(val.gifFile?.asset?._ref);
+  const uploadedUrl = regexUrl || directPreviewUrl;
   const activeUrl = sourceType === 'url' ? val.gifUrl : uploadedUrl;
 
   const filteredAssets = existingAssets.filter((asset) => {
@@ -222,6 +254,11 @@ export function GifBlockInput(props: any) {
           }}
         >
           <Stack space={3} align="center">
+            {uploadError && (
+              <Text size={1} style={{ color: '#f87171', textAlign: 'center' }}>
+                {uploadError}
+              </Text>
+            )}
             {isUploading ? (
               <Stack space={2} align="center" padding={4}>
                 <Spinner />
@@ -430,7 +467,7 @@ export function GifBlockInput(props: any) {
                           textAlign: 'center',
                           borderColor: isGif ? '#FFB020' : undefined,
                         }}
-                        onClick={() => handleSelectAsset(asset._id)}
+                        onClick={() => handleSelectAsset(asset)}
                       >
                         <Stack space={2} align="center">
                           <img

@@ -18,8 +18,12 @@ export const blockContent = defineType({
       type: 'block',
       styles: [
         { title: 'Normal', value: 'normal' },
+        { title: 'H1 (Hero Heading)', value: 'h1' },
         { title: 'H2 (Section Heading)', value: 'h2' },
         { title: 'H3 (Subheading)', value: 'h3' },
+        { title: 'H4 (Subsection)', value: 'h4' },
+        { title: 'H5 (Minor Heading)', value: 'h5' },
+        { title: 'H6 (Small Heading)', value: 'h6' },
         { title: 'Quote', value: 'blockquote' },
       ],
       lists: [

@@ -141,6 +141,11 @@ function transformSanityBody(rawBody: any[]): {
         currentHtmlBuffer.push(
           `<li class="ml-4 list-decimal text-slate-700 leading-relaxed">${renderedHtml}</li>`
         );
+      } else if (style === "h1") {
+        const id = slugify(rawText) || `heading-${tableOfContents.length + 1}`;
+        currentHtmlBuffer.push(
+          `<h1 id="${id}" class="text-3xl sm:text-4xl font-display font-bold text-[#0B1B3A] mt-10 mb-4 tracking-tight">${renderedHtml}</h1>`
+        );
       } else if (style === "h2") {
         const id = slugify(rawText) || `section-${tableOfContents.length + 1}`;
         tableOfContents.push({ id, title: rawText, level: 2 });
@@ -152,6 +157,21 @@ function transformSanityBody(rawBody: any[]): {
         tableOfContents.push({ id, title: rawText, level: 3 });
         currentHtmlBuffer.push(
           `<h3 id="${id}" class="text-xl sm:text-2xl font-display font-bold text-[#0B1B3A] mt-8 mb-3 tracking-tight">${renderedHtml}</h3>`
+        );
+      } else if (style === "h4") {
+        const id = slugify(rawText) || `subsection-${tableOfContents.length + 1}`;
+        currentHtmlBuffer.push(
+          `<h4 id="${id}" class="text-lg sm:text-xl font-display font-bold text-[#0B1B3A] mt-6 mb-2.5 tracking-tight">${renderedHtml}</h4>`
+        );
+      } else if (style === "h5") {
+        const id = slugify(rawText) || `minor-heading-${tableOfContents.length + 1}`;
+        currentHtmlBuffer.push(
+          `<h5 id="${id}" class="text-base sm:text-lg font-display font-bold text-[#0B1B3A] mt-5 mb-2 tracking-tight">${renderedHtml}</h5>`
+        );
+      } else if (style === "h6") {
+        const id = slugify(rawText) || `small-heading-${tableOfContents.length + 1}`;
+        currentHtmlBuffer.push(
+          `<h6 id="${id}" class="text-sm sm:text-base font-display font-bold uppercase tracking-wider text-[#0B1B3A] mt-4 mb-2">${renderedHtml}</h6>`
         );
       } else if (style === "blockquote") {
         currentHtmlBuffer.push(
@@ -435,6 +455,7 @@ export async function getAllBlogPosts(): Promise<BlogPost[]> {
           coverBadge: post.coverBadge || "Verified Strategic Guide",
           readTimeMinutes: post.readTimeMinutes || 6,
           featured: Boolean(post.featured),
+          isPillar: Boolean(post.isPillar),
           tags: Array.isArray(post.tags) ? post.tags : [],
           category: post.category || BLOG_CATEGORIES[0],
           author: post.author || {
@@ -518,6 +539,7 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
           coverBadge: rawPost.coverBadge || "Verified Strategic Guide",
           readTimeMinutes: rawPost.readTimeMinutes || 6,
           featured: Boolean(rawPost.featured),
+          isPillar: Boolean(rawPost.isPillar),
           tags: Array.isArray(rawPost.tags) ? rawPost.tags : [],
           category: rawPost.category || BLOG_CATEGORIES[0],
           author: rawPost.author || {

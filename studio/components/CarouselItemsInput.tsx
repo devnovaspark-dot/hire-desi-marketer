@@ -59,6 +59,8 @@ export function CarouselItemsInput(props: ArrayOfObjectsInputProps) {
   const { value, onChange } = props;
   const items = (value as SlideItem[]) || [];
   const client = useClient({ apiVersion: '2024-01-01' });
+  const clientRef = useRef(client);
+  clientRef.current = client;
 
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [browserTargetKey, setBrowserTargetKey] = useState<string | null>(null);
@@ -72,20 +74,26 @@ export function CarouselItemsInput(props: ArrayOfObjectsInputProps) {
   // Load existing assets when asset picker modal is opened
   useEffect(() => {
     if (!browserTargetKey) return;
+    let cancelled = false;
     setLoadingAssets(true);
-    client
+    clientRef.current
       .fetch<ImageOption[]>(
         `*[_type == "sanity.imageAsset"] | order(_createdAt desc)[0..40] { _id, url, originalFilename, extension }`
       )
       .then((data) => {
+        if (cancelled) return;
         setExistingAssets(data || []);
         setLoadingAssets(false);
       })
       .catch((err) => {
+        if (cancelled) return;
         console.error('Failed to fetch image assets:', err);
         setLoadingAssets(false);
       });
-  }, [browserTargetKey, client]);
+    return () => {
+      cancelled = true;
+    };
+  }, [browserTargetKey]);
 
   // Handle Add Slide
   const handleAddSlide = () => {

@@ -36,6 +36,12 @@ const websiteSchema = {
     "@type": "Organization",
     "name": "Hire Desi Marketer",
     "url": "https://www.hiredesimarketer.com/",
+    "sameAs": [
+      "https://www.linkedin.com/posts/hire-desi-marketer_your-marketing-team-can-work-from-anywhere-activity-7540390570968473600-DPNI?utm_source=share&utm_medium=member_android&rcm=ACoAAGBFeTIBrAZUa8qeaiuds2aXzz4ji-Y1Jms",
+      "https://youtube.com/@hiredesimarketer?si=YSTtOJdUGi9BiYvA",
+      "https://www.facebook.com/share/1SEykFQaA5/",
+      "https://www.instagram.com/hiredesimarketer/"
+    ],
   },
   "inLanguage": "en",
 };
