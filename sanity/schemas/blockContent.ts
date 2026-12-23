@@ -1,6 +1,5 @@
 import { defineType, defineArrayMember, defineField } from 'sanity';
 import { CarouselItemsInput } from '../components/CarouselItemsInput';
-import { GifBlockInput } from '../components/GifBlockInput';
 import { TableInput } from '../components/TableInput';
 
 /**
@@ -662,14 +661,11 @@ export const blockContent = defineType({
       },
     }),
 
-    // 13. Animated GIF / Meme Block
+    // 13. Animated GIF / Meme Block (Native Sanity uploader — reliable, zero hanging spinner)
     defineArrayMember({
       type: 'object',
       name: 'gifBlock',
       title: '🎬 Animated GIF / Meme',
-      components: {
-        input: GifBlockInput,
-      },
       options: {
         modal: {
           type: 'dialog',
