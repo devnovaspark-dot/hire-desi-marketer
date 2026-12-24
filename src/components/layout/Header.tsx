@@ -35,6 +35,27 @@ export const SERVICE_ITEMS: ServiceDropdownItem[] = [
     icon: "code",
   },
   {
+    title: "Digital Marketing Outsourcing Partner",
+    href: "/digital-marketing-outsourcing-partner-in-india",
+    description: "One in-house team in India for SEO, Ads, Content, Social & CRM",
+    badge: "Partner",
+    icon: "users",
+  },
+  {
+    title: "Offshore Marketing Services",
+    href: "/offshore-marketing-services-in-india",
+    description: "Dedicated offshore marketing pods overlapping US, UK & AU hours",
+    badge: "Scale",
+    icon: "users",
+  },
+  {
+    title: "Hire SEO Specialist in India",
+    href: "/hire-seo-specialist-in-india",
+    description: "Technical SEO, buyer-intent content, local maps & AI search visibility",
+    badge: "SEO",
+    icon: "users",
+  },
+  {
     title: "Dedicated Marketing Squads",
     href: "/#teams",
     description: "Deploy pre-vetted full-time SEO, Ads & Content teams in your Slack",
@@ -254,6 +275,9 @@ export function Header() {
               if (link.isDropdown) {
                 const isServicesActive =
                   pathname.startsWith("/web-design-and-development-services") ||
+                  pathname.startsWith("/digital-marketing-outsourcing-partner-in-india") ||
+                  pathname.startsWith("/offshore-marketing-services-in-india") ||
+                  pathname.startsWith("/hire-seo-specialist-in-india") ||
                   (isHomePage && activeNav === "#teams");
 
                 return (
